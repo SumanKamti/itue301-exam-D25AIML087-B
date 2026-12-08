@@ -4,19 +4,32 @@ const { Doctor, Appointment, stages } = require('./models')
 const authGuard = require('./middleware/authGuard')
 const authorize = require('./middleware/authorize')
 const validateAppointment = require('./middleware/validateAppointment')
+const NodeCache = require('node-cache')
+const events = require('./events/appointmentEvents')
+const cache = new NodeCache({ stdTTL: 60 })
+const key = 'doctors:all'
+let revision = 0
 const patient = authorize('patient')
 const doctor = authorize('doctor')
 const fail = (res, code, message) => res.status(code).json({ success: false, message })
 const doctorFields = 'name specialization'
 
 router.get('/doctors', async (req, res) => {
-  res.json(await Doctor.find().sort({ name: 1 }).lean())
+  const cached = cache.get(key)
+  if (cached) return res.set('X-Cache', 'HIT').json(cached)
+  const version = revision
+  const doctors = await Doctor.find().sort({ name: 1 }).lean()
+  // Avoid repopulating the cache with a read started before an update.
+  if (version === revision) cache.set(key, JSON.parse(JSON.stringify(doctors)))
+  res.set('X-Cache', 'MISS').json(doctors)
 })
 
 router.patch('/doctors/:id', authGuard, doctor, async (req, res) => {
   const updated = await Doctor.findByIdAndUpdate(req.params.id,
     [{ $set: { isAvailable: { $not: ['$isAvailable'] } } }], { new: true })
   if (!updated) return fail(res, 404, 'Doctor not found.')
+  revision++
+  cache.del(key)
   res.json(updated)
 })
 
@@ -33,6 +46,7 @@ router.post('/appointments', authGuard, patient, validateAppointment, async (req
     ...slot, visitType, fee, patientId: req.user.id,
     appointmentNo: 'MS' + randomUUID().slice(0, 13).replace('-', '').toUpperCase()
   })
+  events.emit('appointment-booked', { appointmentNo: booking.appointmentNo, doctorName: selected.name, date, timeSlot })
   res.status(201).json(booking)
 })
 
