@@ -1,0 +1,528 @@
+{
+  "info": {
+    "name": "MediSlot Set B",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:5000/api/v1"
+    },
+    {
+      "key": "email",
+      "value": "neha@example.test"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "doctorPassword",
+      "value": ""
+    },
+    {
+      "key": "date",
+      "value": "2026-12-15"
+    },
+    {
+      "key": "timeSlot",
+      "value": "11:30"
+    }
+  ],
+  "item": [
+    {
+      "name": "Register patient",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Neha Shah\",\n  \"phone\": \"9988776655\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201',()=>pm.response.to.have.status(201))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate email",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Neha Shah\",\n  \"phone\": \"9988776655\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409',()=>pm.response.to.have.status(409))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login patient",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))",
+              "pm.collectionVariables.set('patient',pm.response.json().token)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login doctor",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"doctor@medislot.test\",\n  \"password\": \"{{doctorPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))",
+              "pm.collectionVariables.set('doctor',pm.response.json().token)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List doctors",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/doctors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))",
+              "pm.collectionVariables.set('id',pm.response.json()[0]._id)",
+              "pm.collectionVariables.set('toggle',pm.response.json()[2]._id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toggle availability 1",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/doctors/{{toggle}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{doctor}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MISS 1",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/doctors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))",
+              "pm.test('MISS',()=>pm.expect(pm.response.headers.get('X-Cache')).to.eql('MISS'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "HIT 1",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/doctors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))",
+              "pm.test('HIT',()=>pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toggle availability 2",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/doctors/{{toggle}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{doctor}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MISS 2",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/doctors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))",
+              "pm.test('MISS',()=>pm.expect(pm.response.headers.get('X-Cache')).to.eql('MISS'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "HIT 2",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/doctors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))",
+              "pm.test('HIT',()=>pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toggle availability 3",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/doctors/{{toggle}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{doctor}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MISS 3",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/doctors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))",
+              "pm.test('MISS',()=>pm.expect(pm.response.headers.get('X-Cache')).to.eql('MISS'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "HIT 3",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/doctors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))",
+              "pm.test('HIT',()=>pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toggle availability 4",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/doctors/{{toggle}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{doctor}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Book visit",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/appointments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{patient}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": \"{{id}}\",\n  \"date\": \"{{date}}\",\n  \"timeSlot\": \"{{timeSlot}}\",\n  \"visitType\": \"video\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201',()=>pm.response.to.have.status(201))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Double booking",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/appointments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{patient}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": \"{{id}}\",\n  \"date\": \"{{date}}\",\n  \"timeSlot\": \"{{timeSlot}}\",\n  \"visitType\": \"video\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409',()=>pm.response.to.have.status(409))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "My appointments",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/appointments/my",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{patient}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
