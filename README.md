@@ -39,7 +39,7 @@ Open http://localhost:5173. For production chunk inspection stop the dev server,
 
 ## Demo and API
 
-Create a patient account, book a future slot, then use My appointments to filter or cancel. A video visit costs 80% of the listed fee rounded to the nearest rupee. Sign out and use the seeded doctor account to change availability. Use Postman for clinical status updates.
+Create a patient account, book a future slot, then use My appointments to filter or cancel. A video visit costs 80% of the listed fee rounded to the nearest rupee. Sign out and use the seeded doctor account to change availability. Open Doctor panel and refresh the queue to see new bookings. Click Check in, Start consultation and Complete visit in order. Select All to see completed and cancelled visits. Patients can refresh My appointments to see the latest status.
 
 Import MediSlot.postman_collection.json. Set local collection values for password and doctorPassword. Choose a new email and a free future date and timeSlot for each run. Send requests in order. The fourth toggle restores the third doctor's availability. Do not publish local values or tokens.
 
@@ -50,6 +50,7 @@ Import MediSlot.postman_collection.json. Set local collection values for passwor
 | GET | /doctors | Public |
 | PATCH | /doctors/:id | Doctor, toggles availability |
 | POST | /appointments | Patient |
+| GET | /appointments | Doctor, clinic-wide visit queue |
 | GET | /appointments/my | Patient |
 | PATCH | /appointments/:id/cancel | Owning patient, booked only |
 | PATCH | /appointments/:id/status | Doctor, next status only |
@@ -62,6 +63,8 @@ Use a Bearer token for protected routes. Supply the MongoDB appointment _id in t
 | --- | ---: | ---: | ---: |
 | Eager (33e60e5) | 275.95 | 87.76 | — |
 | Lazy (ef19d87) | 276.19 | 88.09 | 1.14 |
+
+The expanded panel with the visit queue subsequently measured 2.90 kB (1.18 kB gzip), with the main bundle still at 276.19 kB.
 
 The small panel moved into its own chunk. The main bundle grew 0.24 kB with the lazy loader. A throttled Chrome run recorded zero DoctorPanel requests during the patient flow and one after doctor sign-in.
 
