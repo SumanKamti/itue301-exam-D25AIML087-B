@@ -7,8 +7,10 @@ import NavBar from './components/NavBar'
 import LoginPage from './pages/LoginPage'
 import BookAppointmentPage from './pages/BookAppointmentPage'
 import MyAppointmentsPage from './pages/MyAppointmentsPage'
-import DoctorPanel from './pages/DoctorPanel'
+import { lazy, Suspense } from 'react'
 import './style.css'
+
+const DoctorPanel = lazy(() => import('./pages/DoctorPanel'))
 
 function App() {
   return <BrowserRouter><AuthProvider>
@@ -18,7 +20,7 @@ function App() {
       <Route path="/book" element={<ProtectedRoute><BookAppointmentPage/></ProtectedRoute>}/>
       <Route path="/my-appointments" element={<ProtectedRoute><MyAppointmentsPage/></ProtectedRoute>}/>
       <Route path="/doctor" element={<ProtectedRoute requiredRole="doctor">
-        <DoctorPanel/>
+        <Suspense fallback={<main>Loading doctor tools…</main>}><DoctorPanel/></Suspense>
       </ProtectedRoute>}/>
       <Route path="*" element={<Navigate to="/" replace/>}/>
     </Routes>
