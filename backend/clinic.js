@@ -50,6 +50,15 @@ router.post('/appointments', authGuard, patient, validateAppointment, async (req
   res.status(201).json(booking)
 })
 
+// The clinic doctor account can manage the visit queue across specialties.
+router.get('/appointments', authGuard, doctor, async (req, res) => {
+  const rows = await Appointment.find()
+    .sort({ date: 1, timeSlot: 1 })
+    .populate('patientId', 'name')
+    .populate('doctorId', doctorFields)
+  res.json(rows)
+})
+
 router.get('/appointments/my', authGuard, patient, async (req, res) => {
   const rows = await Appointment.find({ patientId: req.user.id })
     .sort({ date: -1, timeSlot: -1, createdAt: -1 }).populate('doctorId', doctorFields)
