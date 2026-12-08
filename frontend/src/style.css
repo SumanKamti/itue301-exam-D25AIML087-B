@@ -1,0 +1,92 @@
+* { box-sizing: border-box }
+:root { font: 16px/1.5 "Segoe UI", sans-serif; color: #152f39; background: #f4f8f8; --accent: #006e65; --line: #d8e3e4 }
+h1,h2,h3,p { margin: 0 }
+h1,h2 { letter-spacing: -.04em; line-height: 1.18 }
+h1 { font-size: clamp(30px,4vw,40px) }
+h2 { font-size: 29px }
+h3 { font-size: 18px }
+p { color: #526873; margin: 10px 0 22px }
+a,.text { color: var(--accent); font-weight: 600 }
+button,.button,.brand,i,.row,.bar,.account,nav,.doctor,.details,.video,.filters { display: flex; align-items: center; gap: 10px }
+button,.button { background: var(--accent); color: white; border: 0; padding: 13px 20px; border-radius: 10px; justify-content: center; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none }
+button:hover,.button:hover { filter: brightness(.9) }
+button:disabled { opacity: .6; cursor: wait }
+.text,.icon { background: transparent; display: inline-flex; padding: 0 }
+.text:hover { text-decoration: underline }
+.icon { color: #36565f; padding: 9px }
+i { justify-content: center; background: #e1f5f1; color: var(--accent); border-radius: 14px; width: 48px; height: 48px }
+.brand { font-weight: 750; font-size: 24px; letter-spacing: -.05em }
+.brand i { width: 38px; height: 38px; background: var(--accent); color: white; border-radius: 11px }
+.welcome { display: grid; grid-template-columns: 45% 1fr; min-height: 100dvh; background: white }
+aside { background: radial-gradient(circle at 30% 40%,#106260,transparent 62%),#093c40; color: white; display: flex; flex-direction: column; padding: 6% 11% }
+aside .brand i { background: #91ead1; color: #093c40 }
+.intro { margin: auto 0; padding: 48px 0 }
+.intro h1 { font-size: clamp(40px,4.3vw,70px); line-height: 1.06 }
+.intro p { color: #c6e2df; max-width: 390px; margin-top: 22px; font-size: 18px }
+.art { position: relative; width: 158px; height: 158px; display: grid; place-items: center; margin: 0 0 54px 20px; color: #a8f3dc; background: #ffffff0d; border: 1px solid #ffffff30; border-radius: 50%; box-shadow: 0 0 0 20px #ffffff06 }
+.art i { position: absolute; top: 0; right: -12px; rotate: 9deg; background: #a8f3dc }
+.art i:last-child { inset: auto auto 0 -10px; rotate: -10deg }
+main,.bar { width: min(1120px,91%); margin: auto }
+main { padding: 48px 0 }
+.login { max-width: 400px }
+.login h2 { font-size: 36px }
+.login button:not(.text) { width: 100%; margin-top: 26px }
+.switch { text-align: center; font-size: 15px; margin-top: 24px }
+label,legend { display: block; font-weight: 600; font-size: 14px }
+form > label,fieldset { margin: 19px 0 }
+input,select { display: block; font: 400 16px "Segoe UI",sans-serif; border: 1px solid #bcced1; border-radius: 9px; width: 100%; padding: 13px; margin-top: 7px; background: white; color: inherit }
+:focus-visible,.slots label:has(:focus-visible) { outline: 3px solid #3abfa8; outline-offset: 2px }
+header { background: white; border-bottom: 1px solid var(--line) }
+.bar { justify-content: space-between; min-height: 78px }
+nav { gap: 26px }
+nav a { padding: 26px 0; color: #5b7079; border-bottom: 3px solid transparent; text-decoration: none }
+nav a[aria-current] { color: var(--accent); border-color: var(--accent) }
+.account { font-weight: 600 }
+.row { justify-content: space-between; flex-wrap: wrap }
+.filters { margin: 30px 0 24px; gap: 16px }
+.filters label { width: 190px; min-width: 0 }
+.filters select { padding: 10px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(320px,100%),1fr)); gap: 20px }
+.panel,.card,.empty { background: white; border: 1px solid var(--line); border-radius: 17px; padding: 23px; box-shadow: 0 4px 14px #103e4705 }
+.empty { padding: 72px 16px; text-align: center; color: var(--accent) }
+.empty h3 { margin: 12px 0; color: #203b45 }
+small { color: #506670; font-weight: 600; letter-spacing: .045em }
+.badge,.video { font-size: 13px; font-weight: 650 }
+.badge { border-radius: 24px; padding: 4px 11px; text-transform: capitalize }
+.blue { background: #e6f1ff; color: #2259a1 }
+.teal,.video { color: #006961 }
+.teal { background: #d4f5ef }
+.orange { background: #fff0d8; color: #934809 }
+.green { background: #dbf6df; color: #21603a }
+.grey { background: #ebeff2; color: #54616d }
+.doctor { margin: 26px 0 19px; gap: 14px; font-size: 14px; color: #526873 }
+.doctor h3 { color: #152f39 }
+.details { font-size: 15px }
+.details svg:last-child { margin-left: 14px }
+.bottom { margin-top: 22px; padding-top: 17px; border-top: 1px solid var(--line); min-height: 54px }
+strong { font-size: 18px }
+.cancel { font-size: 14px; border: 1px solid #f0cdcd; color: #a73737; background: white; padding: 7px 15px }
+.narrow { max-width: 680px }
+.panel { padding: clamp(16px,4vw,32px); margin: 24px 0 }
+.panel label:first-child { margin-top: 0 }
+fieldset,legend { border: none; padding: 0; min-width: 0 }
+.slots { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; margin-top: 8px }
+.types { grid-template-columns: 1fr 1fr }
+.slots label { display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #bcced1; padding: 12px 4px; border-radius: 9px; cursor: pointer; position: relative }
+.slots input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; padding: 0 }
+.slots label:has(:checked) { color: var(--accent); border-color: var(--accent); background: #e4f7f1 }
+[role=alert],[role=status] { border-radius: 9px; background: #fff1ee; color: #972b22; padding: 12px }
+[role=status] { background: #e4f7f1; color: var(--accent) }
+@media(max-width:760px) {
+  .welcome { display: block }
+  aside { padding: 20px 6% }
+  .intro,.account span { display: none }
+  .bar { flex-wrap: wrap; padding-top: 14px }
+  nav { order: 3; width: 100% }
+  nav a { padding: 10px 0; font-size: 15px }
+  main { padding: 30px 0 }
+  .heading { gap: 16px }
+  .types label { font-size: 12px }
+  form .bottom button { width: 100% }
+  .panel select { font-size: 14px }
+}
